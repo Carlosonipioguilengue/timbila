@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pqj2kAZN65bMjNLH0Xt9YETcgzLl66CNIRGxcqn6ncc=' 'sha256-JgWCii/e/0GbQ0S4+asCgWEVVQzchfgqx0ir9UNcH4g='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pqj2kAZN65bMjNLH0Xt9YETcgzLl66CNIRGxcqn6ncc=' 'sha256-UIj3mmRGMz/N0D/I0yiRQtZPuKaSq3s7zlcp0TC/Qxg='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Timbila interativa</title>
 <meta name="description" content="Uma timbila (mbila), o xilofone dos Chopes de Moçambique, para tocar no navegador com rato, dedos ou teclado. Tem som sintetizado, seis lições guiadas, orquestra de acompanhamento, gravação, afinações de cinco comunidades e uma explicação de como o som nasce. Cenário ilustrado com sol, coqueiros e areia vermelha. Também: xilofone africano, marimba, instrumento musical virtual.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -616,7 +616,7 @@ let lw=svg.clientWidth;const ro=new ResizeObserver(()=>{if(svg.clientWidth!==lw)
 // As letras entram depois do primeiro desenho: numa rede lenta bloqueavam a página vários segundos.
 document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;800&family=Dela+Gothic+One&display=swap' }));
 if ('serviceWorker' in navigator) {
-  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  navigator.serviceWorker.register('sw.js').catch(() => {});
   navigator.serviceWorker.ready.then(r => r.active.postMessage('letras'));
 }
 {

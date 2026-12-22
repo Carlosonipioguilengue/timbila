@@ -1,5 +1,5 @@
 // A versão muda a cada build, o que renova a cache.
-const V = 'timbila-74b340ca09', FONTS = 'timbila-fontes';
+const V = 'timbila-d223286646', FONTS = 'timbila-fontes';
 const CORE = ['./', 'manifest.webmanifest', 'icon-192.png'];
 const CSS = 'https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;800&family=Dela+Gothic+One&display=swap';
 const isFont = u => u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
@@ -36,6 +36,7 @@ self.addEventListener('fetch', e => {
       const saved = await caches.match('./', { cacheName: V });
       const net = fetch(e.request).then(async r => { if (r.ok) await (await caches.open(V)).put('./', r.clone()); return r; });
       if (!saved) return net;
+      e.waitUntil(net.catch(() => {})); // guarda a versão nova mesmo que se mostre já a antiga
       return Promise.race([net.catch(() => saved), new Promise(r => setTimeout(r, 2500, saved))]);
     }
     return (await caches.match(e.request, { ignoreVary: true })) || fetch(e.request);

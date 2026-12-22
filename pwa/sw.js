@@ -36,6 +36,7 @@ self.addEventListener('fetch', e => {
       const saved = await caches.match('./', { cacheName: V });
       const net = fetch(e.request).then(async r => { if (r.ok) await (await caches.open(V)).put('./', r.clone()); return r; });
       if (!saved) return net;
+      e.waitUntil(net.catch(() => {})); // guarda a versão nova mesmo que se mostre já a antiga
       return Promise.race([net.catch(() => saved), new Promise(r => setTimeout(r, 2500, saved))]);
     }
     return (await caches.match(e.request, { ignoreVary: true })) || fetch(e.request);
