@@ -2,7 +2,7 @@
 // As letras entram depois do primeiro desenho: numa rede lenta bloqueavam a página vários segundos.
 document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '__CSS__' }));
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {});
   navigator.serviceWorker.ready.then(r => r.active.postMessage('letras'));
 }
 {
