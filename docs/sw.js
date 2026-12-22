@@ -1,21 +1,26 @@
 // A versão muda a cada build, o que renova a cache.
-const V = 'timbila-e741348cc2', FONTS = 'timbila-fontes';
+const V = 'timbila-ea993a61b6', FONTS = 'timbila-fontes';
 const CORE = ['./', 'pwa.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const CSS = 'https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;800&family=Dela+Gothic+One&display=swap';
 const isFont = u => u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   await (await caches.open(V)).addAll(CORE.map(u => new Request(u, { cache: 'reload' })));
-  // As letras são um extra: se falharem, a instalação continua.
-  try {
-    const c = await caches.open(FONTS), r = await fetch(CSS), t = await r.clone().text();
-    await c.put(CSS, r);
-    // Só o alfabeto latino: a letra dos títulos traz mais de cem ficheiros de japonês.
-    const latin = [...t.matchAll(/\/\* latin \*\/[^}]*?url\((https:[^)]+)\)/g)].map(m => m[1]);
-    await Promise.all([...new Set(latin)].map(async u => c.put(u, await fetch(u))));
-  } catch {}
   self.skipWaiting();
 })()));
+
+// As letras vêm depois, a pedido da página, para não atrasarem o modo offline.
+// Só o alfabeto latino: a letra dos títulos traz mais de cem ficheiros de japonês.
+self.addEventListener('message', e => { if (e.data === 'letras') e.waitUntil((async () => {
+  try {
+    const c = await caches.open(FONTS);
+    if (await c.match(CSS, { ignoreVary: true })) return;
+    const r = await fetch(CSS), t = await r.clone().text();
+    const latin = [...t.matchAll(/\/\* latin \*\/[^}]*?url\((https:[^)]+)\)/g)].map(m => m[1]);
+    await Promise.all([...new Set(latin)].map(async u => c.put(u, await fetch(u))));
+    await c.put(CSS, r);
+  } catch {}
+})()); });
 
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith('timbila-') && k !== V && k !== FONTS) await caches.delete(k);

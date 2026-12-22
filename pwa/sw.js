@@ -6,16 +6,21 @@ const isFont = u => u.hostname === 'fonts.googleapis.com' || u.hostname === 'fon
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   await (await caches.open(V)).addAll(CORE.map(u => new Request(u, { cache: 'reload' })));
-  // As letras são um extra: se falharem, a instalação continua.
-  try {
-    const c = await caches.open(FONTS), r = await fetch(CSS), t = await r.clone().text();
-    await c.put(CSS, r);
-    // Só o alfabeto latino: a letra dos títulos traz mais de cem ficheiros de japonês.
-    const latin = [...t.matchAll(/\/\* latin \*\/[^}]*?url\((https:[^)]+)\)/g)].map(m => m[1]);
-    await Promise.all([...new Set(latin)].map(async u => c.put(u, await fetch(u))));
-  } catch {}
   self.skipWaiting();
 })()));
+
+// As letras vêm depois, a pedido da página, para não atrasarem o modo offline.
+// Só o alfabeto latino: a letra dos títulos traz mais de cem ficheiros de japonês.
+self.addEventListener('message', e => { if (e.data === 'letras') e.waitUntil((async () => {
+  try {
+    const c = await caches.open(FONTS);
+    if (await c.match(CSS, { ignoreVary: true })) return;
+    const r = await fetch(CSS), t = await r.clone().text();
+    const latin = [...t.matchAll(/\/\* latin \*\/[^}]*?url\((https:[^)]+)\)/g)].map(m => m[1]);
+    await Promise.all([...new Set(latin)].map(async u => c.put(u, await fetch(u))));
+    await c.put(CSS, r);
+  } catch {}
+})()); });
 
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith('timbila-') && k !== V && k !== FONTS) await caches.delete(k);

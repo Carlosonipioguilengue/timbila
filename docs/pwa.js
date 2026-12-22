@@ -1,5 +1,8 @@
 // Instalação e modo offline. Só existe na versão publicada, não na página do Claude.
-if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if ('serviceWorker' in navigator) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  navigator.serviceWorker.ready.then(r => r.active.postMessage('letras'));
+}
 {
   const box = document.getElementById('ios');
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
