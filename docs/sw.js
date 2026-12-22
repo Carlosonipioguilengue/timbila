@@ -1,6 +1,6 @@
 // A versão muda a cada build, o que renova a cache.
-const V = 'timbila-ea993a61b6', FONTS = 'timbila-fontes';
-const CORE = ['./', 'pwa.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const V = 'timbila-74b340ca09', FONTS = 'timbila-fontes';
+const CORE = ['./', 'manifest.webmanifest', 'icon-192.png'];
 const CSS = 'https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;800&family=Dela+Gothic+One&display=swap';
 const isFont = u => u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
 

@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-pqj2kAZN65bMjNLH0Xt9YETcgzLl66CNIRGxcqn6ncc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pqj2kAZN65bMjNLH0Xt9YETcgzLl66CNIRGxcqn6ncc=' 'sha256-JgWCii/e/0GbQ0S4+asCgWEVVQzchfgqx0ir9UNcH4g='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Timbila interativa</title>
 <meta name="description" content="Uma timbila (mbila), o xilofone dos Chopes de Moçambique, para tocar no navegador com rato, dedos ou teclado. Tem som sintetizado, seis lições guiadas, orquestra de acompanhamento, gravação, afinações de cinco comunidades e uma explicação de como o som nasce. Cenário ilustrado com sol, coqueiros e areia vermelha. Também: xilofone africano, marimba, instrumento musical virtual.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -13,7 +13,6 @@
 <meta name="theme-color" content="#ffd640" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0f666a" media="(prefers-color-scheme:dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;800&family=Dela+Gothic+One&display=swap">
 <style>
 :root{color-scheme:light;--sol:#ffd02e;
 --paper:#ffffff;--ink:#2a1210;--soft:#6b4a43;--line:#e3d2cb;--tint:#fdeec2;--sky1:#ffd640;--sky2:#fba41a;--skyink:#2a1210;--sun:#fff4bd;--far:#ee8d1b;--near:#b5471a;--sand:#cf4a24;--sand2:#a93519;--blue:#1f43c4;--band:#1f43c4;--hot:#c92a1c;--pick:#ffd640}
@@ -612,6 +611,22 @@ hint();rules();ltabs();draw();layers();roll();warm();
 let lw=svg.clientWidth;const ro=new ResizeObserver(()=>{if(svg.clientWidth!==lw){lw=svg.clientWidth;draw();wave();roll()}});ro.observe(svg);
 }
 </script>
-<script src="pwa.js"></script>
+<script>
+// Letras, instalação e modo offline. Só existe na versão publicada, não na página do Claude.
+// As letras entram depois do primeiro desenho: numa rede lenta bloqueavam a página vários segundos.
+document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;800&family=Dela+Gothic+One&display=swap' }));
+if ('serviceWorker' in navigator) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  navigator.serviceWorker.ready.then(r => r.active.postMessage('letras'));
+}
+{
+  const box = document.getElementById('ios');
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let seen = false;
+  try { seen = !!localStorage.getItem('timbila-ios'); } catch {}
+  if (ios && !navigator.standalone && !seen) box.hidden = false;
+  box.querySelector('button').onclick = () => { box.hidden = true; try { localStorage.setItem('timbila-ios', '1'); } catch {} };
+}
+</script>
 </body>
 </html>

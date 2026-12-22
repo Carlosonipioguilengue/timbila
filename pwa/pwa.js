@@ -1,4 +1,6 @@
-// Instalação e modo offline. Só existe na versão publicada, não na página do Claude.
+// Letras, instalação e modo offline. Só existe na versão publicada, não na página do Claude.
+// As letras entram depois do primeiro desenho: numa rede lenta bloqueavam a página vários segundos.
+document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '__CSS__' }));
 if ('serviceWorker' in navigator) {
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   navigator.serviceWorker.ready.then(r => r.active.postMessage('letras'));
