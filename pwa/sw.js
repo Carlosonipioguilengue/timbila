@@ -1,0 +1,38 @@
+// A versão muda a cada build, o que renova a cache.
+const V = 'timbila-__V__', FONTS = 'timbila-fontes';
+const CORE = ['./', 'pwa.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const CSS = '__CSS__';
+const isFont = u => u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
+
+self.addEventListener('install', e => e.waitUntil((async () => {
+  await (await caches.open(V)).addAll(CORE.map(u => new Request(u, { cache: 'reload' })));
+  // As letras são um extra: se falharem, a instalação continua.
+  try {
+    const c = await caches.open(FONTS), r = await fetch(CSS), t = await r.clone().text();
+    await c.put(CSS, r);
+    // Só o alfabeto latino: a letra dos títulos traz mais de cem ficheiros de japonês.
+    const latin = [...t.matchAll(/\/\* latin \*\/[^}]*?url\((https:[^)]+)\)/g)].map(m => m[1]);
+    await Promise.all([...new Set(latin)].map(async u => c.put(u, await fetch(u))));
+  } catch {}
+  self.skipWaiting();
+})()));
+
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k.startsWith('timbila-') && k !== V && k !== FONTS) await caches.delete(k);
+  await self.clients.claim();
+})()));
+
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || (u.origin !== location.origin && !isFont(u))) return;
+  e.respondWith((async () => {
+    // Página: rede primeiro, para receber versões novas; cache se estiver offline ou lenta.
+    if (e.request.mode === 'navigate') {
+      const saved = await caches.match('./', { cacheName: V });
+      const net = fetch(e.request).then(async r => { if (r.ok) await (await caches.open(V)).put('./', r.clone()); return r; });
+      if (!saved) return net;
+      return Promise.race([net.catch(() => saved), new Promise(r => setTimeout(r, 2500, saved))]);
+    }
+    return (await caches.match(e.request, { ignoreVary: true })) || fetch(e.request);
+  })());
+});
