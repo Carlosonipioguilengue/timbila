@@ -34,7 +34,8 @@ self.addEventListener('fetch', e => {
     // Página: rede primeiro, para receber versões novas; cache se estiver offline ou lenta.
     if (e.request.mode === 'navigate') {
       const saved = await caches.match('./', { cacheName: V });
-      const net = fetch(e.request).then(async r => { if (r.ok) await (await caches.open(V)).put('./', r.clone()); return r; });
+      // no-cache: o GitHub Pages deixa a página 10 minutos em cache e escondia versões novas.
+      const net = fetch(e.request.url, { cache: 'no-cache' }).then(async r => { if (r.ok) await (await caches.open(V)).put('./', r.clone()); return r; });
       if (!saved) return net;
       e.waitUntil(net.catch(() => {})); // guarda a versão nova mesmo que se mostre já a antiga
       return Promise.race([net.catch(() => saved), new Promise(r => setTimeout(r, 2500, saved))]);

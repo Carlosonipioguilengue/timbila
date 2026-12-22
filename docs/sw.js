@@ -1,5 +1,5 @@
 // A versão muda a cada build, o que renova a cache.
-const V = 'timbila-7b1007af2d', FONTS = 'timbila-fontes';
+const V = 'timbila-03290077dc', FONTS = 'timbila-fontes';
 const CORE = ['./', 'manifest.webmanifest', 'icon-192.png'];
 const CSS = 'https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;800&family=Dela+Gothic+One&display=swap';
 const isFont = u => u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
@@ -34,7 +34,8 @@ self.addEventListener('fetch', e => {
     // Página: rede primeiro, para receber versões novas; cache se estiver offline ou lenta.
     if (e.request.mode === 'navigate') {
       const saved = await caches.match('./', { cacheName: V });
-      const net = fetch(e.request).then(async r => { if (r.ok) await (await caches.open(V)).put('./', r.clone()); return r; });
+      // no-cache: o GitHub Pages deixa a página 10 minutos em cache e escondia versões novas.
+      const net = fetch(e.request.url, { cache: 'no-cache' }).then(async r => { if (r.ok) await (await caches.open(V)).put('./', r.clone()); return r; });
       if (!saved) return net;
       e.waitUntil(net.catch(() => {})); // guarda a versão nova mesmo que se mostre já a antiga
       return Promise.race([net.catch(() => saved), new Promise(r => setTimeout(r, 2500, saved))]);
